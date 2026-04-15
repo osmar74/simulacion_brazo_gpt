@@ -69,7 +69,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const value = Number(slider.value);
 
                 document.getElementById(`value-${key}`).textContent = `${value.toFixed(1)}°`;
-                viewerCoords.textContent = `base: ${readState().base.toFixed(1)} | hombro: ${readState().shoulder.toFixed(1)} | codo: ${readState().elbow.toFixed(1)} | muñeca: ${readState().wrist.toFixed(1)}`;
 
                 try {
                     await sendCurrentState();
@@ -91,9 +90,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
+    function updateViewerCoordinates(endEffector) {
+        viewerCoords.textContent = `x: ${endEffector.x.toFixed(1)} | y: ${endEffector.y.toFixed(1)} | z: ${endEffector.z.toFixed(1)}`;
+    }
+
     async function sendCurrentState() {
         const state = readState();
-        await ApiClient.simulate(state);
-        CanvasRenderer.drawBaseScene();
+        const response = await ApiClient.simulate(state);
+
+        CanvasRenderer.drawScene(response.scene);
+        updateViewerCoordinates(response.end_effector);
     }
 });
