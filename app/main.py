@@ -1,21 +1,16 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from app.controllers.page_controller import router as page_router
+from app.controllers.simulation_controller import router as simulation_router
 
 app = FastAPI(
     title="Simulación de Brazo Robótico",
-    description="Base inicial del proyecto full stack con FastAPI.",
+    description="Proyecto full stack con FastAPI, MVC y canvas.",
     version="1.0.0"
 )
 
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
-@app.get("/")
-def read_root() -> dict:
-    return {
-        "message": "Proyecto base de simulación de brazo robótico funcionando correctamente."
-    }
-
-
-@app.get("/health")
-def health_check() -> dict:
-    return {
-        "status": "ok"
-    }
+app.include_router(page_router)
+app.include_router(simulation_router)

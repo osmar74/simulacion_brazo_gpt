@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-box">
+            <span class="brand-icon">⚙</span>
+            <span class="brand-text">ROBOARM</span>
+        </div>
+
+        <nav class="topnav">
+            <button class="nav-btn">Control Panel</button>
+            <button class="nav-btn nav-btn-active">Simulador</button>
+            <button class="nav-btn">Cinemática</button>
+            <button class="nav-btn">Acerca de</button>
+        </nav>
+
+        <div class="user-badge">
+            <span class="user-circle">🤖</span>
+            <span>Operador</span>
+        </div>
+    </header>
+
+    <main class="app-layout">
+        <aside class="sidebar">
+            <div class="panel-title">
+                <span class="status-dot"></span>
+                <span>ARTICULACIONES</span>
+            </div>
+
+            <div id="controls-container" class="controls-container"></div>
+
+            <div class="panel-footer">
+                <div class="status-label">Estado API</div>
+                <div id="api-status" class="api-status">Cargando...</div>
+            </div>
+        </aside>
+
+        <section class="viewer-section">
+            <div class="viewer-header">
+                <div class="viewer-title">VISTA 3D — PROYECCIÓN ISOMÉTRICA</div>
+                <div id="viewer-coords" class="viewer-coords">x: 0.0 | y: 0.0 | z: 0.0</div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="simulator-canvas" width="1200" height="700"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/canvas_renderer.js"></script>
+    <script src="/static/js/ui.js"></script>
+</body>
+</html>
