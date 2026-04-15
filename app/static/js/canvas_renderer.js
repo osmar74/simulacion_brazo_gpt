@@ -1,11 +1,43 @@
 window.CanvasRenderer = {
     canvas: null,
     ctx: null,
+    lastScene: null,
 
     initialize(canvasId) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext("2d");
+        this.resizeToContainer();
         this.drawEmptyScene();
+    },
+
+    resizeToContainer() {
+        if (!this.canvas) {
+            return;
+        }
+
+        const rect = this.canvas.getBoundingClientRect();
+        const width = Math.max(800, Math.floor(rect.width));
+        const height = Math.max(500, Math.floor(rect.height));
+
+        const changed = this.canvas.width !== width || this.canvas.height !== height;
+
+        if (changed) {
+            this.canvas.width = width;
+            this.canvas.height = height;
+
+            if (this.lastScene) {
+                this.drawScene(this.lastScene);
+            } else {
+                this.drawEmptyScene();
+            }
+        }
+    },
+
+    getViewerSize() {
+        return {
+            width: this.canvas ? this.canvas.width : 1200,
+            height: this.canvas ? this.canvas.height : 700
+        };
     },
 
     clear() {
@@ -35,6 +67,8 @@ window.CanvasRenderer = {
             this.drawEmptyScene();
             return;
         }
+
+        this.lastScene = scene;
 
         this.clear();
         this.drawBackground();
@@ -84,6 +118,9 @@ window.CanvasRenderer = {
 
         ctx.strokeStyle = line.color || "#ffffff";
         ctx.lineWidth = line.width || 1;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
         ctx.beginPath();
         ctx.moveTo(line.start.x, line.start.y);
         ctx.lineTo(line.end.x, line.end.y);
@@ -100,6 +137,9 @@ window.CanvasRenderer = {
 
         ctx.strokeStyle = polyline.color || "#ffffff";
         ctx.lineWidth = polyline.width || 1;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
         ctx.beginPath();
         ctx.moveTo(points[0].x, points[0].y);
 

@@ -9,9 +9,7 @@ router = APIRouter(prefix="/api", tags=["simulation"])
 robotic_arm = RoboticArm.create_default()
 simulation_service = SimulationService(
     robotic_arm=robotic_arm,
-    canvas_width=1200,
-    canvas_height=700,
-    scale=28.0
+    default_scale=28.0
 )
 
 
@@ -20,6 +18,8 @@ class SimulationRequest(BaseModel):
     shoulder: float = Field(..., ge=0, le=135)
     elbow: float = Field(..., ge=-90, le=90)
     wrist: float = Field(..., ge=-180, le=180)
+    viewer_width: int = Field(default=1200, ge=500, le=2400)
+    viewer_height: int = Field(default=700, ge=350, le=1600)
 
 
 class SimulationResponse(BaseModel):
@@ -28,6 +28,7 @@ class SimulationResponse(BaseModel):
     segments: list[dict]
     scene: dict
     end_effector: dict[str, float]
+    viewer: dict
 
 
 @router.get("/health")
@@ -62,13 +63,24 @@ def get_model_info():
 
 @router.post("/simulate", response_model=SimulationResponse)
 def simulate_arm(data: SimulationRequest):
-    raw_state = data.model_dump()
-    simulation_result = simulation_service.build_scene(raw_state)
+    joint_state = {
+        "base": data.base,
+        "shoulder": data.shoulder,
+        "elbow": data.elbow,
+        "wrist": data.wrist
+    }
+
+    simulation_result = simulation_service.build_scene(
+        state=joint_state,
+        canvas_width=data.viewer_width,
+        canvas_height=data.viewer_height
+    )
 
     return {
-        "message": "Cinemática y proyección calculadas completamente en Python.",
+        "message": "Cinemática y proyección calculadas completamente en Python usando el tamaño real del canvas.",
         "joints": simulation_result["state"],
         "segments": robotic_arm.get_segments_config(),
         "scene": simulation_result["scene"],
-        "end_effector": simulation_result["end_effector"]
+        "end_effector": simulation_result["end_effector"],
+        "viewer": simulation_result["viewer"]
     }

@@ -3,6 +3,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const apiStatus = document.getElementById("api-status");
     const viewerCoords = document.getElementById("viewer-coords");
 
+    let resizeTimer = null;
+
     CanvasRenderer.initialize("simulator-canvas");
 
     try {
@@ -14,6 +16,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error(error);
         apiStatus.textContent = "Error de conexión";
     }
+
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+
+        resizeTimer = setTimeout(async () => {
+            try {
+                CanvasRenderer.resizeToContainer();
+                await sendCurrentState();
+                apiStatus.textContent = "Conectado";
+            } catch (error) {
+                console.error(error);
+                apiStatus.textContent = "Error al redimensionar";
+            }
+        }, 150);
+    });
 
     function buildControls(joints) {
         controlsContainer.innerHTML = "";
@@ -90,13 +107,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     }
 
+    function buildSimulationPayload() {
+        const state = readState();
+        const viewerSize = CanvasRenderer.getViewerSize();
+
+        return {
+            ...state,
+            viewer_width: viewerSize.width,
+            viewer_height: viewerSize.height
+        };
+    }
+
     function updateViewerCoordinates(endEffector) {
         viewerCoords.textContent = `x: ${endEffector.x.toFixed(1)} | y: ${endEffector.y.toFixed(1)} | z: ${endEffector.z.toFixed(1)}`;
     }
 
     async function sendCurrentState() {
-        const state = readState();
-        const response = await ApiClient.simulate(state);
+        CanvasRenderer.resizeToContainer();
+
+        const payload = buildSimulationPayload();
+        const response = await ApiClient.simulate(payload);
 
         CanvasRenderer.drawScene(response.scene);
         updateViewerCoordinates(response.end_effector);
