@@ -1,7 +1,10 @@
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
+from app.models import RoboticArm
+
 router = APIRouter(prefix="/api", tags=["simulation"])
+robotic_arm = RoboticArm.create_default()
 
 
 class SimulationRequest(BaseModel):
@@ -14,6 +17,7 @@ class SimulationRequest(BaseModel):
 class SimulationResponse(BaseModel):
     message: str
     joints: dict[str, float]
+    segments: list[dict]
 
 
 @router.get("/health")
@@ -25,54 +29,29 @@ def health_check():
 def get_simulation_config():
     return {
         "title": "Simulador de Brazo Robótico",
-        "joints": [
-            {
-                "key": "base",
-                "label": "BASE",
-                "axis": "Eje Y",
-                "min": -180,
-                "max": 180,
-                "step": 1,
-                "value": 100,
-                "color": "#00F7A5"
-            },
-            {
-                "key": "shoulder",
-                "label": "HOMBRO",
-                "axis": "Eje Z",
-                "min": 0,
-                "max": 135,
-                "step": 1,
-                "value": 20,
-                "color": "#00D9FF"
-            },
-            {
-                "key": "elbow",
-                "label": "CODO",
-                "axis": "Eje X",
-                "min": -90,
-                "max": 90,
-                "step": 1,
-                "value": 30,
-                "color": "#FF8A3D"
-            },
-            {
-                "key": "wrist",
-                "label": "MUÑECA",
-                "axis": "Eje Y",
-                "min": -180,
-                "max": 180,
-                "step": 1,
-                "value": -170,
-                "color": "#B388FF"
-            }
-        ]
+        "joints": robotic_arm.get_joint_config(),
+        "segments": robotic_arm.get_segments_config(),
+        "initial_state": robotic_arm.get_initial_state()
+    }
+
+
+@router.get("/model-info")
+def get_model_info():
+    return {
+        "joint_count": len(robotic_arm.joints),
+        "segment_count": len(robotic_arm.segments),
+        "joints": robotic_arm.get_joint_config(),
+        "segments": robotic_arm.get_segments_config()
     }
 
 
 @router.post("/simulate", response_model=SimulationResponse)
 def simulate_arm(data: SimulationRequest):
+    raw_state = data.model_dump()
+    clamped_state = robotic_arm.clamp_state(raw_state)
+
     return {
-        "message": "Conexión frontend-backend lista. La cinemática se implementará en el siguiente paso.",
-        "joints": data.model_dump()
+        "message": "Modelos orientados a objetos listos. La cinemática se implementará en el siguiente paso.",
+        "joints": clamped_state,
+        "segments": robotic_arm.get_segments_config()
     }
