@@ -8,17 +8,64 @@ class ProjectionService:
         self,
         canvas_width: int,
         canvas_height: int,
-        scale: float = 28.0
+        scale: float = 28.0,
+        scene_yaw_deg: float = 0.0,
+        scene_pitch_deg: float = 0.0
     ):
         self.canvas_width = canvas_width
         self.canvas_height = canvas_height
         self.scale = scale
+        self.scene_yaw_deg = scene_yaw_deg
+        self.scene_pitch_deg = scene_pitch_deg
         self.origin_x = canvas_width / 2
         self.origin_y = canvas_height / 2 + 40
 
+    @staticmethod
+    def _deg_to_rad(angle_deg: float) -> float:
+        return math.radians(angle_deg)
+
+    def _rotate_z(self, point: Vector3, angle_rad: float) -> Vector3:
+        cos_a = math.cos(angle_rad)
+        sin_a = math.sin(angle_rad)
+
+        return Vector3(
+            x=(point.x * cos_a) - (point.y * sin_a),
+            y=(point.x * sin_a) + (point.y * cos_a),
+            z=point.z
+        )
+
+    def _rotate_x(self, point: Vector3, angle_rad: float) -> Vector3:
+        cos_a = math.cos(angle_rad)
+        sin_a = math.sin(angle_rad)
+
+        return Vector3(
+            x=point.x,
+            y=(point.y * cos_a) - (point.z * sin_a),
+            z=(point.y * sin_a) + (point.z * cos_a)
+        )
+
+    def transform_point(self, point: Vector3) -> Vector3:
+        transformed = point
+
+        if self.scene_yaw_deg != 0:
+            transformed = self._rotate_z(
+                transformed,
+                self._deg_to_rad(self.scene_yaw_deg)
+            )
+
+        if self.scene_pitch_deg != 0:
+            transformed = self._rotate_x(
+                transformed,
+                self._deg_to_rad(self.scene_pitch_deg)
+            )
+
+        return transformed
+
     def project_point(self, point: Vector3) -> dict[str, float]:
-        screen_x = self.origin_x + (point.x - point.y) * self.scale
-        screen_y = self.origin_y + (point.x + point.y) * self.scale * 0.5 - point.z * self.scale
+        transformed = self.transform_point(point)
+
+        screen_x = self.origin_x + (transformed.x - transformed.y) * self.scale
+        screen_y = self.origin_y + (transformed.x + transformed.y) * self.scale * 0.5 - transformed.z * self.scale
 
         return {
             "x": round(screen_x, 2),

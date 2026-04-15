@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         currentSegments = config.segments || [];
         apiStatus.textContent = "Conectado";
         buildLegend(currentSegments);
-        buildControls(config.joints);
+        buildControls(config.scene_controls || [], config.joints || []);
         await sendCurrentState();
     } catch (error) {
         console.error(error);
@@ -50,62 +50,64 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    function buildControls(joints) {
+    function buildControls(sceneControls, joints) {
         controlsContainer.innerHTML = "";
 
-        joints.forEach((joint) => {
-            const meterWidth = calculateMeterWidth(joint.value, joint.min, joint.max);
+        const allControls = [...sceneControls, ...joints];
+
+        allControls.forEach((control) => {
+            const meterWidth = calculateMeterWidth(control.value, control.min, control.max);
 
             const card = document.createElement("div");
             card.className = "joint-card";
-            card.style.setProperty("--joint-color", joint.color);
+            card.style.setProperty("--joint-color", control.color);
 
             card.innerHTML = `
                 <div class="joint-header">
-                    <div class="joint-title">${joint.label}</div>
-                    <div class="joint-axis" style="background:${joint.color};">
-                        ${joint.axis}
+                    <div class="joint-title">${control.label}</div>
+                    <div class="joint-axis" style="background:${control.color};">
+                        ${control.axis}
                     </div>
                 </div>
 
                 <div class="joint-value-row">
-                    <div class="joint-value" id="value-${joint.key}">
-                        ${Number(joint.value).toFixed(1)}°
+                    <div class="joint-value" id="value-${control.key}">
+                        ${Number(control.value).toFixed(1)}°
                     </div>
 
                     <div class="joint-range-info">
                         <div>Rango</div>
-                        <div>${joint.min}° a ${joint.max}°</div>
+                        <div>${control.min}° a ${control.max}°</div>
                     </div>
                 </div>
 
                 <div class="slider-row">
-                    <div class="slider-bound">${joint.min}°</div>
+                    <div class="slider-bound">${control.min}°</div>
                     <input
                         type="range"
-                        id="slider-${joint.key}"
-                        min="${joint.min}"
-                        max="${joint.max}"
-                        step="${joint.step}"
-                        value="${joint.value}"
-                        data-key="${joint.key}"
-                        data-min="${joint.min}"
-                        data-max="${joint.max}"
+                        id="slider-${control.key}"
+                        min="${control.min}"
+                        max="${control.max}"
+                        step="${control.step}"
+                        value="${control.value}"
+                        data-key="${control.key}"
+                        data-min="${control.min}"
+                        data-max="${control.max}"
                     >
-                    <div class="slider-bound">${joint.max}°</div>
+                    <div class="slider-bound">${control.max}°</div>
                 </div>
 
                 <div class="joint-meter">
                     <div
                         class="joint-meter-fill"
-                        id="meter-${joint.key}"
+                        id="meter-${control.key}"
                         style="width:${meterWidth}%;"
                     ></div>
                 </div>
 
                 <div class="joint-footer">
                     <span>Control angular</span>
-                    <span>Paso: ${joint.step}°</span>
+                    <span>Paso: ${control.step}°</span>
                 </div>
             `;
 
@@ -164,7 +166,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             base: Number(document.getElementById("slider-base").value),
             shoulder: Number(document.getElementById("slider-shoulder").value),
             elbow: Number(document.getElementById("slider-elbow").value),
-            wrist: Number(document.getElementById("slider-wrist").value)
+            wrist: Number(document.getElementById("slider-wrist").value),
+            scene_yaw: Number(document.getElementById("slider-scene_yaw").value),
+            scene_pitch: Number(document.getElementById("slider-scene_pitch").value)
         };
     }
 

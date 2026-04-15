@@ -141,14 +141,18 @@ class SimulationService:
         state: dict[str, float],
         canvas_width: int,
         canvas_height: int,
-        scale: float | None = None
+        scale: float | None = None,
+        scene_yaw_deg: float = 0.0,
+        scene_pitch_deg: float = 0.0
     ) -> dict:
         active_scale = self.default_scale if scale is None else scale
 
         projection_service = ProjectionService(
             canvas_width=canvas_width,
             canvas_height=canvas_height,
-            scale=active_scale
+            scale=active_scale,
+            scene_yaw_deg=scene_yaw_deg,
+            scene_pitch_deg=scene_pitch_deg
         )
 
         clamped_state = self.robotic_arm.clamp_state(state)
@@ -257,6 +261,8 @@ class SimulationService:
             "viewer": {
                 "width": canvas_width,
                 "height": canvas_height,
-                "scale": active_scale
+                "scale": active_scale,
+                "scene_yaw": scene_yaw_deg,
+                "scene_pitch": scene_pitch_deg
             }
         }

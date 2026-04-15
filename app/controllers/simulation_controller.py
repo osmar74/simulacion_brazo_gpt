@@ -18,6 +18,8 @@ class SimulationRequest(BaseModel):
     shoulder: float = Field(..., ge=0, le=135)
     elbow: float = Field(..., ge=-90, le=90)
     wrist: float = Field(..., ge=-180, le=180)
+    scene_yaw: float = Field(default=0, ge=-180, le=180)
+    scene_pitch: float = Field(default=0, ge=-70, le=70)
     viewer_width: int = Field(default=1200, ge=500, le=2400)
     viewer_height: int = Field(default=700, ge=350, le=1600)
 
@@ -43,6 +45,28 @@ def get_simulation_config():
         "joints": robotic_arm.get_joint_config(),
         "segments": robotic_arm.get_segments_config(),
         "initial_state": robotic_arm.get_initial_state(),
+        "scene_controls": [
+            {
+                "key": "scene_yaw",
+                "label": "ESCENA - GIRO",
+                "axis": "Vista",
+                "min": -180,
+                "max": 180,
+                "step": 1,
+                "value": 0,
+                "color": "#36A3FF"
+            },
+            {
+                "key": "scene_pitch",
+                "label": "ESCENA - INCLINACIÓN",
+                "axis": "Vista",
+                "min": -70,
+                "max": 70,
+                "step": 1,
+                "value": 0,
+                "color": "#FF4D6D"
+            }
+        ],
         "viewer": {
             "width": 1200,
             "height": 700,
@@ -73,11 +97,13 @@ def simulate_arm(data: SimulationRequest):
     simulation_result = simulation_service.build_scene(
         state=joint_state,
         canvas_width=data.viewer_width,
-        canvas_height=data.viewer_height
+        canvas_height=data.viewer_height,
+        scene_yaw_deg=data.scene_yaw,
+        scene_pitch_deg=data.scene_pitch
     )
 
     return {
-        "message": "Cinemática y proyección calculadas completamente en Python usando el tamaño real del canvas.",
+        "message": "Cinemática y proyección calculadas completamente en Python con rotación global de escena.",
         "joints": simulation_result["state"],
         "segments": robotic_arm.get_segments_config(),
         "scene": simulation_result["scene"],
