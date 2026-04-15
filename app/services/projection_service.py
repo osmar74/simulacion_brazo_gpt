@@ -39,6 +39,20 @@ class ProjectionService:
             "width": width
         }
 
+    def create_polyline_from_points(
+        self,
+        points: list[Vector3],
+        color: str,
+        width: float = 1.0,
+        closed: bool = False
+    ) -> dict:
+        return {
+            "points": [self.project_point(point) for point in points],
+            "color": color,
+            "width": width,
+            "closed": closed
+        }
+
     def create_grid_lines(
         self,
         grid_min: int = -10,
@@ -77,17 +91,19 @@ class ProjectionService:
         grid_min: int = -10,
         grid_max: int = 10
     ) -> dict:
-        p1 = self.project_point(Vector3(float(grid_min), float(grid_min), 0.0))
-        p2 = self.project_point(Vector3(float(grid_max), float(grid_min), 0.0))
-        p3 = self.project_point(Vector3(float(grid_max), float(grid_max), 0.0))
-        p4 = self.project_point(Vector3(float(grid_min), float(grid_max), 0.0))
+        points = [
+            Vector3(float(grid_min), float(grid_min), 0.0),
+            Vector3(float(grid_max), float(grid_min), 0.0),
+            Vector3(float(grid_max), float(grid_max), 0.0),
+            Vector3(float(grid_min), float(grid_max), 0.0)
+        ]
 
-        return {
-            "points": [p1, p2, p3, p4],
-            "color": "rgba(0, 217, 255, 0.18)",
-            "width": 1.5,
-            "closed": True
-        }
+        return self.create_polyline_from_points(
+            points=points,
+            color="rgba(0, 217, 255, 0.18)",
+            width=1.5,
+            closed=True
+        )
 
     def create_axes(self) -> list[dict]:
         axes_data = [
@@ -136,15 +152,15 @@ class ProjectionService:
                 y=radius * math.sin(angle),
                 z=0.0
             )
-            ring_points.append(self.project_point(point))
+            ring_points.append(point)
 
         return {
-            "ring": {
-                "points": ring_points,
-                "color": "#00f7a5",
-                "width": 2,
-                "closed": True
-            },
+            "ring": self.create_polyline_from_points(
+                points=ring_points,
+                color="#00f7a5",
+                width=2,
+                closed=True
+            ),
             "center_line": self.create_line(
                 start=Vector3(0.0, 0.0, 0.0),
                 end=Vector3(0.0, 0.0, height),
@@ -156,4 +172,78 @@ class ProjectionService:
                 "radius": 4,
                 "color": "#00f7a5"
             }
+        }
+
+    def create_joint_ring(
+        self,
+        center: Vector3,
+        radius: float,
+        color: str,
+        width: float = 2.0,
+        samples: int = 20
+    ) -> dict:
+        ring_points = []
+
+        for index in range(samples):
+            angle = (2 * math.pi * index) / samples
+            point = Vector3(
+                x=center.x + radius * math.cos(angle),
+                y=center.y + radius * math.sin(angle),
+                z=center.z
+            )
+            ring_points.append(point)
+
+        return self.create_polyline_from_points(
+            points=ring_points,
+            color=color,
+            width=width,
+            closed=True
+        )
+
+    def create_pedestal(
+        self,
+        width: float = 1.8,
+        depth: float = 1.8,
+        height: float = 0.35
+    ) -> dict:
+        top_points = [
+            Vector3(-width / 2, -depth / 2, 0.0),
+            Vector3(width / 2, -depth / 2, 0.0),
+            Vector3(width / 2, depth / 2, 0.0),
+            Vector3(-width / 2, depth / 2, 0.0)
+        ]
+
+        bottom_points = [
+            Vector3(-width / 2, -depth / 2, -height),
+            Vector3(width / 2, -depth / 2, -height),
+            Vector3(width / 2, depth / 2, -height),
+            Vector3(-width / 2, depth / 2, -height)
+        ]
+
+        edges = []
+
+        for top_point, bottom_point in zip(top_points, bottom_points):
+            edges.append(
+                self.create_line(
+                    start=bottom_point,
+                    end=top_point,
+                    color="rgba(0, 247, 165, 0.22)",
+                    width=1.5
+                )
+            )
+
+        return {
+            "top": self.create_polyline_from_points(
+                points=top_points,
+                color="rgba(0, 247, 165, 0.26)",
+                width=2,
+                closed=True
+            ),
+            "bottom": self.create_polyline_from_points(
+                points=bottom_points,
+                color="rgba(0, 247, 165, 0.14)",
+                width=1.5,
+                closed=True
+            ),
+            "edges": edges
         }

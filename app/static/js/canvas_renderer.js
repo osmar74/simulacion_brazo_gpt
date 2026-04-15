@@ -75,6 +75,13 @@ window.CanvasRenderer = {
 
         this.drawLineCollection(scene.grid_lines);
         this.drawPolyline(scene.floor_outline);
+
+        if (scene.pedestal) {
+            this.drawPolyline(scene.pedestal.bottom);
+            this.drawLineCollection(scene.pedestal.edges);
+            this.drawPolyline(scene.pedestal.top);
+        }
+
         this.drawAxisCollection(scene.axes);
 
         if (scene.base_shape) {
@@ -83,7 +90,10 @@ window.CanvasRenderer = {
             this.drawSimplePoint(scene.base_shape.center_point);
         }
 
+        this.drawLineCollection(scene.shadow_lines);
         this.drawLineCollection(scene.arm_lines);
+        this.drawPolylineCollection(scene.joint_rings);
+        this.drawLineCollection(scene.tool_lines);
         this.drawJointPoints(scene.joint_points);
     },
 
@@ -93,6 +103,14 @@ window.CanvasRenderer = {
         }
 
         lines.forEach((line) => this.drawLine(line));
+    },
+
+    drawPolylineCollection(polylines) {
+        if (!polylines) {
+            return;
+        }
+
+        polylines.forEach((polyline) => this.drawPolyline(polyline));
     },
 
     drawAxisCollection(axes) {
