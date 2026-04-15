@@ -90,6 +90,7 @@ window.CanvasRenderer = {
             this.drawSimplePoint(scene.base_shape.center_point);
         }
 
+        this.drawLineCollection(scene.base_marker_lines);
         this.drawLineCollection(scene.shadow_lines);
         this.drawLineCollection(scene.arm_lines);
         this.drawPolylineCollection(scene.joint_rings);

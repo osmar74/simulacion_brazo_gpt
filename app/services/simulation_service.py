@@ -1,3 +1,5 @@
+import math
+
 from app.models import RoboticArm, Vector3
 from app.services.kinematics_service import KinematicsService
 from app.services.projection_service import ProjectionService
@@ -135,6 +137,75 @@ class SimulationService:
                 width=2
             )
         ]
+
+    def _create_base_motion_marker(
+        self,
+        projection_service: ProjectionService,
+        base_angle_deg: float
+    ) -> list[dict]:
+        angle_rad = math.radians(base_angle_deg)
+
+        direction = Vector3(
+            x=math.cos(angle_rad),
+            y=math.sin(angle_rad),
+            z=0.0
+        ).normalize()
+
+        lateral = Vector3(
+            x=-direction.y,
+            y=direction.x,
+            z=0.0
+        ).normalize()
+
+        marker_z = 0.03
+
+        tail_left = Vector3(-0.42, 0.0, marker_z).add(lateral.scale(0.18))
+        tail_right = Vector3(-0.42, 0.0, marker_z).subtract(lateral.scale(0.18))
+
+        shaft_start = Vector3(0.0, 0.0, marker_z)
+        shaft_end = shaft_start.add(direction.scale(0.95))
+
+        arrow_tip = shaft_end.add(direction.scale(0.14))
+        arrow_left = shaft_end.subtract(direction.scale(0.05)).add(lateral.scale(0.16))
+        arrow_right = shaft_end.subtract(direction.scale(0.05)).subtract(lateral.scale(0.16))
+
+        accent_left = Vector3(-0.10, 0.0, marker_z).add(lateral.scale(0.08))
+        accent_right = Vector3(-0.10, 0.0, marker_z).subtract(lateral.scale(0.08))
+
+        marker_lines = [
+            projection_service.create_line(
+                start=tail_left,
+                end=tail_right,
+                color="#FFE66D",
+                width=3
+            ),
+            projection_service.create_line(
+                start=shaft_start,
+                end=shaft_end,
+                color="#FFE66D",
+                width=4
+            ),
+            projection_service.create_line(
+                start=arrow_left,
+                end=arrow_tip,
+                color="#FFE66D",
+                width=3
+            ),
+            projection_service.create_line(
+                start=arrow_right,
+                end=arrow_tip,
+                color="#FFE66D",
+                width=3
+            ),
+            projection_service.create_line(
+                start=accent_left,
+                end=accent_right,
+                color="rgba(255, 230, 109, 0.65)",
+                width=2
+            )
+        ]
+
+        return marker_lines
 
     def _build_diagnostics(
         self,
@@ -279,6 +350,10 @@ class SimulationService:
             "axes": projection_service.create_axes(),
             "pedestal": projection_service.create_pedestal(),
             "base_shape": projection_service.create_base_shape(),
+            "base_marker_lines": self._create_base_motion_marker(
+                projection_service=projection_service,
+                base_angle_deg=clamped_state["base"]
+            ),
             "shadow_lines": shadow_lines,
             "arm_lines": arm_lines,
             "joint_rings": self._create_joint_rings(
