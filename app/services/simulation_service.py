@@ -136,6 +136,45 @@ class SimulationService:
             )
         ]
 
+    def _build_diagnostics(
+        self,
+        state: dict[str, float],
+        positions: dict[str, Vector3],
+        canvas_width: int,
+        canvas_height: int,
+        scale: float,
+        scene_yaw_deg: float,
+        scene_pitch_deg: float
+    ) -> dict:
+        return {
+            "angles": {
+                "base": round(state["base"], 2),
+                "shoulder": round(state["shoulder"], 2),
+                "elbow": round(state["elbow"], 2),
+                "wrist": round(state["wrist"], 2)
+            },
+            "scene_rotation": {
+                "yaw": round(scene_yaw_deg, 2),
+                "pitch": round(scene_pitch_deg, 2)
+            },
+            "joints_world": {
+                "base_origin": positions["base_origin"].to_dict(),
+                "shoulder_joint": positions["shoulder_joint"].to_dict(),
+                "elbow_joint": positions["elbow_joint"].to_dict(),
+                "wrist_joint": positions["wrist_joint"].to_dict(),
+                "tool_tip": positions["tool_tip"].to_dict()
+            },
+            "viewer": {
+                "width": canvas_width,
+                "height": canvas_height,
+                "scale": scale
+            },
+            "segments": [
+                segment.to_dict()
+                for segment in self.robotic_arm.segments
+            ]
+        }
+
     def build_scene(
         self,
         state: dict[str, float],
@@ -254,6 +293,16 @@ class SimulationService:
             "joint_points": joint_points
         }
 
+        diagnostics = self._build_diagnostics(
+            state=clamped_state,
+            positions=positions,
+            canvas_width=canvas_width,
+            canvas_height=canvas_height,
+            scale=active_scale,
+            scene_yaw_deg=scene_yaw_deg,
+            scene_pitch_deg=scene_pitch_deg
+        )
+
         return {
             "state": clamped_state,
             "scene": scene,
@@ -264,5 +313,6 @@ class SimulationService:
                 "scale": active_scale,
                 "scene_yaw": scene_yaw_deg,
                 "scene_pitch": scene_pitch_deg
-            }
+            },
+            "diagnostics": diagnostics
         }

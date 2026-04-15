@@ -99,10 +99,46 @@
                 </div>
             </div>
 
-            <div class="viewer-legend" id="viewer-legend"></div>
+            <div class="viewer-scroll">
+                <div class="viewer-legend" id="viewer-legend"></div>
 
-            <div class="canvas-wrapper">
-                <canvas id="simulator-canvas" width="1200" height="700"></canvas>
+                <div class="canvas-wrapper">
+                    <canvas id="simulator-canvas" width="1200" height="700"></canvas>
+                </div>
+
+                <div class="diagnostics-panel">
+                    <div class="diagnostics-header">
+                        <div class="diagnostics-title">DIAGNÓSTICO TÉCNICO</div>
+                        <div class="diagnostics-subtitle">Lectura numérica de la simulación en tiempo real</div>
+                    </div>
+
+                    <div class="diagnostics-grid">
+                        <div class="diagnostics-card">
+                            <div class="diagnostics-card-title">Ángulos</div>
+                            <div id="diag-angles" class="diagnostics-content"></div>
+                        </div>
+
+                        <div class="diagnostics-card">
+                            <div class="diagnostics-card-title">Escena</div>
+                            <div id="diag-scene" class="diagnostics-content"></div>
+                        </div>
+
+                        <div class="diagnostics-card">
+                            <div class="diagnostics-card-title">Efector final</div>
+                            <div id="diag-end-effector" class="diagnostics-content"></div>
+                        </div>
+
+                        <div class="diagnostics-card">
+                            <div class="diagnostics-card-title">Viewer</div>
+                            <div id="diag-viewer" class="diagnostics-content"></div>
+                        </div>
+                    </div>
+
+                    <div class="diagnostics-table-card">
+                        <div class="diagnostics-card-title">Articulaciones (coordenadas 3D)</div>
+                        <div id="diag-joints" class="diagnostics-table"></div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

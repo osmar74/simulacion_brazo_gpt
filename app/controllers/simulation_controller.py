@@ -20,6 +20,7 @@ class SimulationRequest(BaseModel):
     wrist: float = Field(..., ge=-180, le=180)
     scene_yaw: float = Field(default=0, ge=-180, le=180)
     scene_pitch: float = Field(default=0, ge=-70, le=70)
+    scene_scale: float = Field(default=28.0, ge=16.0, le=40.0)
     viewer_width: int = Field(default=1200, ge=500, le=2400)
     viewer_height: int = Field(default=700, ge=350, le=1600)
 
@@ -31,6 +32,7 @@ class SimulationResponse(BaseModel):
     scene: dict
     end_effector: dict[str, float]
     viewer: dict
+    diagnostics: dict
 
 
 @router.get("/health")
@@ -65,6 +67,16 @@ def get_simulation_config():
                 "step": 1,
                 "value": 0,
                 "color": "#FF4D6D"
+            },
+            {
+                "key": "scene_scale",
+                "label": "ESCENA - ESCALA",
+                "axis": "Zoom",
+                "min": 16,
+                "max": 40,
+                "step": 1,
+                "value": 28,
+                "color": "#00F7A5"
             }
         ],
         "viewer": {
@@ -98,15 +110,17 @@ def simulate_arm(data: SimulationRequest):
         state=joint_state,
         canvas_width=data.viewer_width,
         canvas_height=data.viewer_height,
+        scale=data.scene_scale,
         scene_yaw_deg=data.scene_yaw,
         scene_pitch_deg=data.scene_pitch
     )
 
     return {
-        "message": "Cinemática y proyección calculadas completamente en Python con rotación global de escena.",
+        "message": "Cinemática, proyección y diagnóstico calculados completamente en Python.",
         "joints": simulation_result["state"],
         "segments": robotic_arm.get_segments_config(),
         "scene": simulation_result["scene"],
         "end_effector": simulation_result["end_effector"],
-        "viewer": simulation_result["viewer"]
+        "viewer": simulation_result["viewer"],
+        "diagnostics": simulation_result["diagnostics"]
     }
