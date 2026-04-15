@@ -33,19 +33,73 @@
                 <span>ARTICULACIONES</span>
             </div>
 
-            <div id="controls-container" class="controls-container"></div>
+            <section class="system-summary">
+                <div class="summary-card">
+                    <div class="summary-label">Modo</div>
+                    <div class="summary-value summary-green">Simulación</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">Cálculo</div>
+                    <div class="summary-value summary-cyan">Python</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-label">Vista</div>
+                    <div class="summary-value summary-orange">Isométrica</div>
+                </div>
+            </section>
+
+            <section id="controls-container" class="controls-container"></section>
 
             <div class="panel-footer">
-                <div class="status-label">Estado API</div>
-                <div id="api-status" class="api-status">Cargando...</div>
+                <div class="footer-row">
+                    <div class="status-label">Estado API</div>
+                    <div id="api-status" class="api-status">Cargando...</div>
+                </div>
+
+                <div class="footer-row footer-row-soft">
+                    <span>Backend</span>
+                    <span>FastAPI</span>
+                </div>
+
+                <div class="footer-row footer-row-soft">
+                    <span>Render</span>
+                    <span>Canvas 2D</span>
+                </div>
             </div>
         </aside>
 
         <section class="viewer-section">
             <div class="viewer-header">
-                <div class="viewer-title">VISTA 3D — PROYECCIÓN ISOMÉTRICA</div>
-                <div id="viewer-coords" class="viewer-coords">x: 0.0 | y: 0.0 | z: 0.0</div>
+                <div class="viewer-title-block">
+                    <div class="viewer-title">VISTA 3D — PROYECCIÓN ISOMÉTRICA</div>
+                    <div class="viewer-subtitle">Brazo robótico con cinemática calculada en Python</div>
+                </div>
+
+                <div class="viewer-meta">
+                    <div id="viewer-coords" class="viewer-coords">x: 0.0 | y: 0.0 | z: 0.0</div>
+                </div>
             </div>
+
+            <div class="viewer-toolbar">
+                <div class="toolbar-badge">
+                    <span class="toolbar-badge-dot toolbar-green"></span>
+                    <span>Simulación activa</span>
+                </div>
+
+                <div class="toolbar-badge">
+                    <span class="toolbar-badge-dot toolbar-cyan"></span>
+                    <span>Proyección desde backend</span>
+                </div>
+
+                <div class="toolbar-badge">
+                    <span class="toolbar-badge-dot toolbar-orange"></span>
+                    <span>Escena responsiva</span>
+                </div>
+            </div>
+
+            <div class="viewer-legend" id="viewer-legend"></div>
 
             <div class="canvas-wrapper">
                 <canvas id="simulator-canvas" width="1200" height="700"></canvas>
